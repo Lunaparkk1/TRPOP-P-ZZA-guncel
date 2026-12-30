@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>trpop pizza</title>
+  <style>
+    :root {
+      --bg: #f2f3f7;
+      --panel: #ffffff;
+      --card: #fcfcfd;
+      --text: #1c1d24;
+      --muted: #5f6375;
+      --line: #e4e6ef;
+      --accent: #ff5c8a;
+      --accent-soft: rgba(255, 92, 138, 0.14);
+      --phone-bg: #14151a;
+      --shadow: 0 12px 34px rgba(15, 18, 34, 0.08);
+    }
+    body[data-theme="siyah"] {
+      --bg: #0b0c10;
+      --panel: #14161e;
+      --card: #1a1d28;
+      --text: #f3f4f8;
+      --muted: #a4a9be;
+      --line: #2a2f40;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --phone-bg: #08090c;
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+    body[data-theme="mor"] {
+      --bg: #140b24;
+      --panel: #1f1236;
+      --card: #281746;
+      --text: #f8f3ff;
+      --muted: #c7b5e8;
+      --line: #42296e;
+      --accent: #b56eff;
+      --accent-soft: rgba(181, 110, 255, 0.2);
+      --phone-bg: #120921;
+      --shadow: 0 14px 40px rgba(124, 58, 237, 0.28);
+    }
+    body[data-theme="pembe"] {
+      --bg: #fff0f6;
+      --panel: #ffffff;
+      --card: #fff7fb;
+      --text: #361226;
+      --muted: #8c4b6e;
+      --line: #f7cde0;
+      --accent: #ff3b8d;
+      --accent-soft: rgba(255, 59, 141, 0.16);
+      --phone-bg: #2a0d1d;
+      --shadow: 0 14px 36px rgba(255, 59, 141, 0.18);
+    }
+
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; transition: background 0.25s, color 0.25s; }
+    .wrap { max-width: 1280px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: var(--shadow); }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+    .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; }
+    button { border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px; transition: transform 0.08s, background 0.15s, border-color 0.15s; }
+    button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.active-theme { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pill { background: var(--accent-soft); border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+    .quest { margin-top: 12px; background: var(--accent-soft); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: 13px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .badge { font-size: 11px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); }
+    .badge.on { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+    .main-grid { display: grid; grid-template-columns: 290px 1fr 330px; gap: 16px; margin-top: 14px; }
+    @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+    .card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: var(--card); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+    .avatar { width: 100%; height: 240px; object-fit: cover; border-radius: 14px; background: #222; border: 1px solid var(--line); }
+    .name { margin-top: 10px; font-size: 18px; font-weight: 700; text-align: center; }
+    .vip { display: inline-block; margin-left: 6px; font-size: 11px; background: #ffe066; color: #222; padding: 2px 7px; border-radius: 999px; vertical-align: middle; }
+    .bubble { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); padding: 12px; border-radius: 12px; min-height: 68px; font-size: 14px; line-height: 1.45; }
+    .row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .chat-box { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--panel); display: none; flex-direction: column; gap: 8px; }
+    .chat-log { max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .msg-user { align-self: flex-end; background: var(--accent); color: #fff; padding: 6px 10px; border-radius: 10px; max-width: 85%; }
+    .msg-ai { align-self: flex-start; background: var(--card); border: 1px solid var(--line); padding: 6px 10px; border-radius: 10px; max-width: 85%; }
+    .chat-form { display: flex; gap: 6px; }
+    .chat-form input { flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 9px; padding: 7px 10px; font-size: 13px; }
+    .tray { margin-top: 10px; border: 2px dashed var(--line); border-radius: 14px; padding: 12px; min-height: 165px; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: filter 0.25s, box-shadow 0.25s; }
+    .tray.baked { box-shadow: 0 0 24px rgba(255, 159, 28, 0.35); filter: contrast(1.08) saturate(1.18); }
+    .visual-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+    .pizza-box { width: 134px; height: 134px; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22)); }
+    .side-item { width: 62px; height: 62px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.18)); }
+    .tray-label { font-size: 12px; color: var(--muted); text-align: center; }
+    .log { margin-top: 10px; font-size: 13px; color: var(--muted); min-height: 20px; }
+    .masa { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 9px; display: flex; align-items: center; gap: 10px; background: var(--panel); font-size: 13px; }
+    .masa img { width: 42px; height: 54px; object-fit: cover; border-radius: 6px; }
+    .phone { border: 3px solid var(--line); border-radius: 28px; padding: 12px; background: var(--phone-bg); color: #fff; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 12px 28px rgba(0,0,0,0.35); }
+    .phone-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.92; padding: 0 4px; }
+    .lock-screen { background: rgba(255,255,255,0.06); color: #fff; border-radius: 18px; padding: 16px; min-height: 410px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+    .pin-dots { letter-spacing: 8px; font-size: 20px; min-height: 26px; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 220px; }
+    .keypad button { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.2); padding: 12px; font-size: 15px; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .tabs button { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.16); padding: 7px 2px; font-size: 11px; }
+    .tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .phone-screen { background: var(--panel); color: var(--text); border-radius: 18px; padding: 10px; min-height: 390px; max-height: 460px; overflow-y: auto; font-size: 13px; background-size: cover; background-position: center; }
+    .cam-box { border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; background: var(--card); }
+    .cam-box img { width: 100%; height: 155px; object-fit: cover; border-radius: 10px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .shot { border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: var(--card); }
+    .shot img { width: 100%; height: 84px; object-fit: cover; border-radius: 7px; }
+    .recipe-item { border-bottom: 1px solid var(--line); padding: 7px 0; }
+    .post { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-top: 8px; background: var(--card); }
+    .bottom-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-top: 16px; }
+    @media (max-width: 900px) { .bottom-grid { grid-template-columns: 1fr; } }
+    .upgrades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 760px) { .upgrades { grid-template-columns: 1fr; } }
+    .up { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .history { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--card); max-height: 185px; overflow-y: auto; font-size: 12px; }
+  </style>
+</head>
+<body data-theme="acik">
+  <div class="wrap">
+    <div class="top">
+      <div id="baslik" style="font-weight:700; font-size:18px;">trpop pizza</div>
+      <div class="stats">
+        <button class="themeBtn active-theme" data-theme="acik">acik mod</button>
+        <button class="themeBtn" data-theme="siyah">siyah mod</button>
+        <button class="themeBtn" data-theme="mor">mor mod</button>
+        <button class="themeBtn" data-theme="pembe">pembe mod</button>
+        <span id="para">para: 0 tl</span>
+        <span id="combo" class="pill">seri: 0</span>
+        <span id="yildiz" class="pill">yildiz: 0</span>
+        <span id="sure" class="pill">sure: 0s</span>
+        <span id="kalan">kalan: 0</span>
+        <button id="sesBtn">ses: acik</button>
+        <button id="nextBtn" disabled>sonraki bolum</button>
+      </div>
+    </div>
+
+    <div class="quest">
+      <div id="gorevMetin">gunluk gorev: 3 siparis tamamla (+75 tl)</div>
+      <div id="gorevDurum" style="font-weight:700;">0/3</div>
+    </div>
+
+    <div class="badges" id="rozetler"></div>
+
+    <div class="main-grid">
+      <div class="card">
+        <img id="img" class="avatar" src="1798639229823.jpg" alt="karakter" />
+        <div id="isim" class="name">lidya</div>
+        <div id="replik" class="bubble">...</div>
+        <div class="row">
+          <button id="btnNe">ne?</button>
+          <button id="btnAcikla">acikla</button>
+          <button id="btnBahsis">bahsis iste</button>
+          <button id="btnSohbet">sohbet et</button>
+          <button id="btnSanane">sanane</button>
+        </div>
+
+        <div id="chatBox" class="chat-box">
+          <div id="chatLog" class="chat-log"></div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" placeholder="karaktere yaz (sanane yazarsan gider)..." autocomplete="off" />
+            <button type="submit">gonder</button>
+          </form>
+        </div>
+
+        <div id="masaBox" class="masa" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700;">tezgah</div>
+        <div class="row" id="malzemeler"></div>
+        <div id="tezgah" class="tray"></div>
+        <div class="row">
+          <button id="geriBtn">geri al</button>
+          <button id="temizleBtn">temizle</button>
+          <button id="firinBtn">firinda pisir</button>
+          <button id="otoBtn">tarifi doldur</button>
+          <button id="teslimBtn">teslim et</button>
+        </div>
+        <div id="log" class="log"></div>
+      </div>
+
+      <div class="phone">
+        <div class="phone-top">
+          <span>trpop phone</span>
+          <button id="kilitleBtn" style="padding:3px 8px; font-size:11px; background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.2);">kilitle</button>
+        </div>
+
+        <div id="lockScreen" class="lock-screen">
+          <div style="font-weight:700; font-size:15px;">telefon kilitli</div>
+          <div style="font-size:12px; opacity:0.75;">6 haneli sifreyi gir</div>
+          <div id="pinDots" class="pin-dots">------</div>
+          <div class="keypad" id="keypad"></div>
+          <div id="pinMsg" style="font-size:12px; color:#ff85b3; min-height:16px;"></div>
+        </div>
+
+        <div id="unlockedWrap" style="display:none; flex-direction:column; gap:10px;">
+          <div class="tabs">
+            <button class="tabBtn active" data-tab="kamera">kam</button>
+            <button class="tabBtn" data-tab="fotolar">foto</button>
+            <button class="tabBtn" data-tab="tarifler">tarif</button>
+            <button class="tabBtn" data-tab="sosyal">sosyal</button>
+            <button class="tabBtn" data-tab="ayar">duvar</button>
+          </div>
+          <div id="phoneScreen" class="phone-screen"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div>
+        <div style="font-weight:700; margin-bottom:8px;">dukkan gelistirme</div>
+        <div class="upgrades">
+          <div class="up">
+            <div><b>hizli firin (+15 tl/servis)</b><br>80 tl</div>
+            <button class="buyBtn" data-cost="80" data-bonus="15" data-name="hizli firin">satin al</button>
+          </div>
+          <div class="up">
+            <div><b>kahve makinesi (+20 tl/servis)</b><br>110 tl</div>
+            <button class="buyBtn" data-cost="110" data-bonus="20" data-name="kahve makinesi">satin al</button>
+          </div>
+          <div class="up">
+            <div><b>sade mermer tezgah (+25 tl/servis)</b><br>150 tl</div>
+            <button class="buyBtn" data-cost="150" data-bonus="25" data-name="mermer tezgah">satin al</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-weight:700; margin-bottom:8px;">siparis gecmisi</div>
+        <div id="gecmis" class="history">henuz teslim yok</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TELEFON_SIFRE = "246120";
+    const SAVE_KEY = "trpop_pizza_full_birlesik_save";
+
+    const MALZEMELER = [
+      "hamur", "soslu_kenar", "sos", "acisos", "kasar", "ekstra_peynir",
+      "sucuk", "mantar", "sosis", "biber", "zeytin", "misir",
+      "sarimsak", "feslegen", "kekik", "zeytinyagi", "roka", "jalapeno",
+      "tonbaligi", "ananas", "kahve", "cay", "seker", "cips",
+      "kola", "limonata", "dondurma", "milkshake", "matcha", "bubbletea",
+      "kurabiye", "waffle"
+    ];
+
+    const BOLUMLER = [
+      {
+        ad: "1. bolum (birlesik kadro)",
+        musteriler: [
+          { isim: "lidya", tarz: "atarli", img: "1798639229823.jpg", istek: ["hamur", "sos", "kasar", "sucuk"], odul: 40, replik: "sucuklu pizza istiyorum yapar misiniz?", ne: ["ne? sucuklu dedim iste duymadin mi", "kardesim kulagin mi tikali sucuklu iste"], acikla: "hamur sos kasar ve sucuk koy gec cok kasma", bahsis: "tam yaparsan 10 tl atarim belki" },
+          { isim: "arda", tarz: "rahat", img: "1798639277172.jpg", istek: ["hamur", "sos", "kasar", "kekik"], odul: 50, replik: "bana kekikli kasarli pizza yap", ne: ["ne? kasarli kekikli dedim abi", "tek seferde anlasana"], acikla: "hamur sos kasar ve kekik yeter", bahsis: "cabuk cikarsa bahsis gelir" },
+          { isim: "sueda", tarz: "drama", img: "1798639316793.jpg", istek: ["hamur", "acisos", "kasar", "sucuk", "biber"], odul: 80, replik: "selam bugun zoktay ile biraz tartistik aci soslu biberli sucuklu olsun", ne: ["ne? zoktay meselesi kadar karisik degil", "dinlemiyosun ki"], acikla: "hamur acisos kasar sucuk biber koy zoktaya gonder", bahsis: "guzel olursa ekstra bahsis birakiriz", masa: { img1: "1798639316793.jpg", img2: "1798639459801.jpg", yazi: "masada sueda ve zoktay siparis bekliyo" } },
+          { isim: "hilal", tarz: "gurme", img: "1798639368341.jpg", istek: ["hamur", "sos", "kasar", "mantar", "zeytin", "feslegen", "roka"], odul: 85, replik: "mantarli zeytinli feslegenli rokali bir sey patlat", ne: ["ne? mantar zeytin feslegen roka", "uyudun mu"], acikla: "hamur sos kasar mantar zeytin feslegen roka", bahsis: "modum yuksek" },
+          { isim: "esin", tarz: "kapanis", img: "1798639413134.jpg", istek: ["hamur", "soslu_kenar", "sos", "kasar", "sosis", "sarimsak"], odul: 95, replik: "soslu kenarli sarimsakli sosisli pizza alayim", ne: ["ne? soslu kenar sarimsak sosis", "kafan nerde"], acikla: "hamur soslu_kenar sos kasar sosis sarimsak", bahsis: "kapanis bahsisi benden" }
+        ]
+      },
+      {
+        ad: "2. bolum (3. bolum kadrosu)",
+        musteriler: [
+          { isim: "zoktay", tarz: "sert", img: "1798639459801.jpg", istek: ["hamur", "acisos", "kasar", "ekstra_peynir", "sucuk", "sosis", "jalapeno"], odul: 115, replik: "sueda yine ne anlatti bilmiyom ama bana jalapenolu ekstra peynirli etli bomba yap", ne: ["ne? jalapeno ekstra peynir sucuk sosis", "uzatma siparise bak abi"], acikla: "hamur acisos kasar ekstra_peynir sucuk sosis jalapeno", bahsis: "guzel bahsis birakirim kardesim", masa: { img1: "1798639459801.jpg", img2: "1798639316793.jpg", yazi: "zoktay masada sueda ile oturuyo" } },
+          { isim: "melis", tarz: "gece", img: "1798639503935.jpg", istek: ["hamur", "sos", "kasar", "mantar", "kahve", "cay", "matcha"], odul: 125, replik: "gece vardiyasi basladi mantarli pizza + kahve + cay + matcha", ne: ["ne? mantar kahve cay matcha", "okumadin mi"], acikla: "hamur sos kasar mantar kahve cay matcha", bahsis: "uyanik tutarsan ekstra tl gelir" },
+          { isim: "kaan", tarz: "hizli", img: "1798639552434.jpg", istek: ["hamur", "sos", "kasar", "tonbaligi", "ananas", "limonata"], odul: 130, replik: "lidya ile ardaya selam tonbalikli ananasli pizza + limonata patlat", ne: ["ne? tonbaligi ananas limonata", "cabuk yap bakalim"], acikla: "hamur sos kasar tonbaligi ananas limonata", bahsis: "hizli cikarsa bahsis garanti" }
+        ]
+      },
+      {
+        ad: "3. bolum (4. bolum ek)",
+        musteriler: [
+          { isim: "can", tarz: "tatli", img: "e6d64dfee840e07142acb8157e8d5ede.jpg", istek: ["seker", "dondurma", "milkshake", "kurabiye"], odul: 145, replik: "selam bana seker dondurma milkshake ve kurabiye versene", ne: ["ne? 4 tatli dedim", "tatli iste"], acikla: "seker dondurma milkshake kurabiye", bahsis: "tatli bahsis garanti" },
+          { isim: "oguzhan", tarz: "kovboy", img: "573b27e868ea2db92c3fabd74af90792.jpg", istek: ["cips", "limonata", "waffle"], odul: 150, replik: "kovboy modundayim cips limonata waffle uzat", ne: ["ne? cips limonata waffle", "citir iste"], acikla: "cips limonata waffle", bahsis: "citir bahsis garanti" },
+          { isim: "milan", tarz: "kombo", img: "526744b6d8327db4ef87a95f2c7b1e28.jpg", istek: ["cips", "seker", "seker", "kola", "bubbletea"], odul: 165, replik: "1 cips 2 seker 1 kola ve bubbletea ver hemen", ne: ["ne? 1 cips 2 seker 1 kola bubbletea", "sayamiyon mu"], acikla: "cips seker seker kola bubbletea", bahsis: "tam gelirse bahsis garanti" }
+        ]
+      },
+      {
+        ad: "4. bolum (yeni 7 kiz kadrosu)",
+        musteriler: [
+          { isim: "meri", tarz: "tatli", img: "1798672470224.jpg", istek: ["hamur", "sos", "kasar", "sucuk", "bubbletea"], odul: 65, replik: "selam ben meri sucuklu pizza + bubbletea istiyorum", ne: ["ne? sucuklu pizza ve bubbletea dedim", "duymadin mi kankaa"], acikla: "hamur sos kasar sucuk bubbletea", bahsis: "tam gelirse 20 tl bahsis" },
+          { isim: "suzy", tarz: "havali", img: "1798672496873.jpg", istek: ["hamur", "sos", "kasar", "ekstra_peynir", "matcha"], odul: 75, replik: "ben suzy ekstra peynirli pizza ve matcha alayim", ne: ["ne? ekstra peynir + matcha", "not almadin mi"], acikla: "hamur sos kasar ekstra_peynir matcha", bahsis: "estetik cikarsa bahsis var" },
+          { isim: "asli", tarz: "enerjik", img: "1798672524103.jpg", istek: ["hamur", "sos", "kasar", "mantar", "misir", "limonata"], odul: 85, replik: "asli geldi mantarli misirli pizza + limonata patlat", ne: ["ne? mantar misir limonata", "cabuk ol"], acikla: "hamur sos kasar mantar misir limonata", bahsis: "hizli olursa bahsis garanti" },
+          { isim: "esra", tarz: "gurme", img: "1798672548048.jpg", istek: ["hamur", "soslu_kenar", "sos", "kasar", "zeytin", "roka", "feslegen"], odul: 95, replik: "soslu kenarli zeytinli rokali feslegenli pizza lutfen", ne: ["ne? soslu kenar zeytin roka feslegen", "eksik koyma"], acikla: "hamur soslu_kenar sos kasar zeytin roka feslegen", bahsis: "gurme bahsisi benden" },
+          { isim: "ezgi", tarz: "atarli", img: "1798672577543.jpg", istek: ["hamur", "acisos", "kasar", "sucuk", "jalapeno", "kola"], odul: 105, replik: "aci soslu jalapenolu sucuklu pizza + kola hemen", ne: ["ne? acisos jalapeno sucuk kola", "yavas kalma"], acikla: "hamur acisos kasar sucuk jalapeno kola", bahsis: "ates gibi gelirse bahsis" },
+          { isim: "ozlem", tarz: "keyifci", img: "1798672695222.jpg", istek: ["waffle", "dondurma", "milkshake", "kurabiye"], odul: 115, replik: "bugun tatli krizi var waffle dondurma milkshake kurabiye", ne: ["ne? 4 tatli kombo dedim", "say tekrar"], acikla: "waffle dondurma milkshake kurabiye", bahsis: "tatli bahsis hazir" },
+          { isim: "ada", tarz: "vip", img: "1798672725549.jpg", istek: ["hamur", "sos", "kasar", "tonbaligi", "ananas", "kahve"], odul: 130, replik: "ben ada tonbalikli ananasli pizza + kahve istiyorum", ne: ["ne? tonbaligi ananas kahve", "dikkatli yap"], acikla: "hamur sos kasar tonbaligi ananas kahve", bahsis: "ada bonusu yuksek olur" }
+        ]
+      },
+      {
+        ad: "5. bolum (7 kiz geri donus)",
+        musteriler: [
+          { isim: "meri", vip: true, tarz: "tatli", img: "1798672470224.jpg", istek: ["hamur", "sos", "kasar", "sucuk", "sosis", "bubbletea"], odul: 145, replik: "yine geldim bu sefer sucuk sosis + bubbletea", ne: ["ne? sucuk sosis bubbletea", "unuttun mu"], acikla: "hamur sos kasar sucuk sosis bubbletea", bahsis: "vip meri bahsisi" },
+          { isim: "suzy", vip: true, tarz: "havali", img: "1798672496873.jpg", istek: ["cips", "seker", "seker", "matcha"], odul: 155, replik: "cips 2 seker ve matcha getir bakalim", ne: ["ne? cips 2 seker matcha", "sayamiyon mu"], acikla: "cips seker seker matcha", bahsis: "ekstra bahsis" },
+          { isim: "asli", vip: true, tarz: "enerjik", img: "1798672524103.jpg", istek: ["hamur", "sos", "kasar", "biber", "zeytin", "misir", "kola"], odul: 165, replik: "sebzeli pizza + kola tam enerji", ne: ["ne? biber zeytin misir kola", "hadi"], acikla: "hamur sos kasar biber zeytin misir kola", bahsis: "tam puan bahsisi" },
+          { isim: "esra", vip: true, tarz: "gurme", img: "1798672548048.jpg", istek: ["hamur", "sos", "kasar", "sarimsak", "kekik", "zeytinyagi", "cay"], odul: 175, replik: "sarimsak kekik zeytinyagli pizza + cay", ne: ["ne? sarimsak kekik zeytinyagi cay", "dikkat"], acikla: "hamur sos kasar sarimsak kekik zeytinyagi cay", bahsis: "usta bahsisi" },
+          { isim: "ezgi", vip: true, tarz: "atarli", img: "1798672577543.jpg", istek: ["hamur", "acisos", "kasar", "ekstra_peynir", "jalapeno", "limonata"], odul: 185, replik: "aciyi kokle yanina limonata ver", ne: ["ne? acisos ekstra peynir jalapeno limonata", "cabuk"], acikla: "hamur acisos kasar ekstra_peynir jalapeno limonata", bahsis: "sert bahsis" },
+          { isim: "ozlem", vip: true, tarz: "keyifci", img: "1798672695222.jpg", istek: ["waffle", "waffle", "milkshake", "dondurma"], odul: 195, replik: "duble waffle + milkshake + dondurma", ne: ["ne? 2 waffle milkshake dondurma", "unutma"], acikla: "waffle waffle milkshake dondurma", bahsis: "duble bahsis" },
+          { isim: "ada", vip: true, tarz: "vip", img: "1798672725549.jpg", istek: ["hamur", "soslu_kenar", "sos", "kasar", "sucuk", "mantar", "bubbletea", "kurabiye"], odul: 240, replik: "soslu kenar sucuk mantar + bubbletea + kurabiye", ne: ["ne? tam kombo dedim", "eksik olmasin"], acikla: "hamur soslu_kenar sos kasar sucuk mantar bubbletea kurabiye", bahsis: "efsane ada bahsisi" }
+        ]
+      },
+      {
+        ad: "6. bolum (eski kadro geri donus 1)",
+        musteriler: [
+          { isim: "lidya", vip: true, tarz: "atarli", img: "1798639229823.jpg", istek: ["hamur", "sos", "kasar", "sucuk", "kola"], odul: 165, replik: "yine geldim bu sefer sucuklu pizza + kola", ne: ["ne? sucuk + kola", "unuttun mu"], acikla: "hamur sos kasar sucuk kola", bahsis: "eski musteri bahsisi" },
+          { isim: "can", vip: true, tarz: "tatli", img: "e6d64dfee840e07142acb8157e8d5ede.jpg", istek: ["seker", "seker", "kola", "dondurma"], odul: 180, replik: "2 seker + 1 kola + dondurma alayim", ne: ["ne? 2 seker kola dondurma", "dikkat et"], acikla: "seker seker kola dondurma", bahsis: "duble tatli" },
+          { isim: "hilal", vip: true, tarz: "gurme", img: "1798639368341.jpg", istek: ["hamur", "sos", "kasar", "mantar", "biber", "zeytin", "misir"], odul: 190, replik: "full sebzeli misirli pizza istiyorum", ne: ["ne? mantar biber zeytin misir", "duymadin mi"], acikla: "hamur sos kasar mantar biber zeytin misir", bahsis: "vip bahsis" }
+        ]
+      },
+      {
+        ad: "7. bolum (final vip)",
+        musteriler: [
+          { isim: "oguzhan", vip: true, tarz: "kovboy", img: "573b27e868ea2db92c3fabd74af90792.jpg", istek: ["cips", "cips", "kola", "limonata"], odul: 205, replik: "2 cips + kola + limonata final hazirligi", ne: ["ne? 2 cips kola limonata", "cabuk"], acikla: "cips cips kola limonata", bahsis: "kovboy bonusu" },
+          { isim: "milan", vip: true, tarz: "kombo", img: "526744b6d8327db4ef87a95f2c7b1e28.jpg", istek: ["cips", "seker", "seker", "kola", "kahve", "milkshake"], odul: 250, replik: "final siparisi tam kombo + milkshake", ne: ["ne? tam kombo dedim", "say tekrar"], acikla: "cips seker seker kola kahve milkshake", bahsis: "efsane bahsis" }
+        ]
+      }
+    ];
+
+    const DUVARLAR = [
+      { ad: "neon gece", bg: "linear-gradient(135deg,#1d1438,#4b1d52)" },
+      { ad: "pembe bulut", bg: "linear-gradient(135deg,#ff85b3,#ffd6e7)" },
+      { ad: "buz mavisi", bg: "linear-gradient(135deg,#0f2027,#2c5364)" },
+      { ad: "sade krem", bg: "var(--panel)" }
+    ];
+
+    let bolumIdx = 0, musteriIdx = 0, para = 0, bonus = 0, seri = 0, yildiz = 0, tamamlanan = 0, neSayaci = 0, sure = 0;
+    let sesAcik = true, oyunBitti = false, sohbetAcik = false, telefonAcik = false, gorevOdulAlindi = false, pisirildi = false;
+    let girilenPin = "", aktifTab = "kamera", aktifDuvar = 0, tezgah = [];
+    let galeri = [], gecmis = [], postlar = [{ kisi: "lidya", metin: "trpop pizza tam kadro acildi" }];
+    const sohbetGecmisi = {}, alinan = new Set();
+    const el = (id) => document.getElementById(id);
+
+    function kaydet() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          para, bonus, seri, yildiz, tamamlanan, gorevOdulAlindi,
+          tema: document.body.dataset.theme, aktifDuvar,
+          alinan: [...alinan], galeri, gecmis, postlar
+        }));
+      } catch {}
+    }
+
+    function yukle() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        para = d.para || 0; bonus = d.bonus || 0; seri = d.seri || 0;
+        yildiz = d.yildiz || 0; tamamlanan = d.tamamlanan || 0;
+        gorevOdulAlindi = !!d.gorevOdulAlindi;
+        aktifDuvar = d.aktifDuvar || 0;
+        if (d.tema) document.body.dataset.theme = d.tema;
+        (d.alinan || []).forEach((k) => alinan.add(k));
+        if (Array.isArray(d.galeri)) galeri = d.galeri;
+        if (Array.isArray(d.gecmis)) gecmis = d.gecmis;
+        if (Array.isArray(d.postlar) && d.postlar.length) postlar = d.postlar;
+      } catch {}
+    }
+
+    function bip(freq, sure, tip = "sine") {
+      if (!sesAcik) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = tip; osc.frequency.value = freq; gain.gain.value = 0.05;
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + sure);
+    }
+
+    function aktifMusteri() { return BOLUMLER[bolumIdx].musteriler[musteriIdx]; }
+
+    function pizzaSvg(set) {
+      const h = set.has("hamur"), sk = set.has("soslu_kenar"), s = set.has("sos"), a = set.has("acisos");
+      const k = set.has("kasar"), ep = set.has("ekstra_peynir"), su = set.has("sucuk"), m = set.has("mantar");
+      const so = set.has("sosis"), b = set.has("biber"), z = set.has("zeytin"), mi = set.has("misir");
+      const sa = set.has("sarimsak"), fe = set.has("feslegen"), ke = set.has("kekik"), zy = set.has("zeytinyagi");
+      const ro = set.has("roka"), ja = set.has("jalapeno"), to = set.has("tonbaligi"), an = set.has("ananas");
+      if (!h && !sk && !s && !a && !k && !ep && !su && !m && !so && !b && !z && !mi && !sa && !fe && !ke && !zy && !ro && !ja && !to && !an) return "";
+      return `
+        <svg class="pizza-box" viewBox="0 0 140 140">
+          ${h ? `<circle cx="70" cy="70" r="60" fill="#e6be8a" stroke="#b8844c" stroke-width="5"/>` : ""}
+          ${sk ? `<circle cx="70" cy="70" r="57" fill="none" stroke="#ff4d4d" stroke-width="7"/>` : ""}
+          ${s ? `<circle cx="70" cy="70" r="49" fill="#d93829"/>` : ""}
+          ${a ? `<circle cx="70" cy="70" r="49" fill="#9e1111"/>` : ""}
+          ${k ? `<circle cx="70" cy="70" r="42" fill="#ffd24c"/>` : ""}
+          ${ep ? `<circle cx="70" cy="70" r="34" fill="#ffe885" opacity="0.85"/>` : ""}
+          ${zy ? `<circle cx="70" cy="70" r="46" fill="none" stroke="#9ab83c" stroke-width="4" stroke-dasharray="9 6"/>` : ""}
+          ${su ? `<circle cx="52" cy="54" r="9" fill="#9e1b1b"/><circle cx="88" cy="52" r="9" fill="#9e1b1b"/><circle cx="56" cy="88" r="9" fill="#9e1b1b"/><circle cx="86" cy="86" r="9" fill="#9e1b1b"/>` : ""}
+          ${m ? `<path d="M62 44 Q70 34 78 44 L75 56 L65 56 Z" fill="#cbb598"/><path d="M36 72 Q44 62 52 72 L49 84 L39 84 Z" fill="#cbb598"/>` : ""}
+          ${so ? `<rect x="58" y="64" width="22" height="9" rx="4" fill="#c95b48" transform="rotate(18 71 68)"/>` : ""}
+          ${b ? `<circle cx="44" cy="40" r="5" fill="#2b9348"/><circle cx="96" cy="96" r="5" fill="#2b9348"/>` : ""}
+          ${z ? `<circle cx="98" cy="42" r="5" fill="#222"/><circle cx="42" cy="96" r="5" fill="#222"/>` : ""}
+          ${mi ? `<circle cx="72" cy="36" r="4" fill="#ffe66d"/><circle cx="98" cy="68" r="4" fill="#ffe66d"/>` : ""}
+          ${sa ? `<circle cx="86" cy="36" r="4" fill="#f8f9fa"/><circle cx="46" cy="78" r="4" fill="#f8f9fa"/>` : ""}
+          ${fe ? `<ellipse cx="60" cy="74" rx="7" ry="4" fill="#2ec4b6" transform="rotate(-20 60 74)"/>` : ""}
+          ${ke ? `<circle cx="78" cy="62" r="3" fill="#52b788"/><circle cx="64" cy="52" r="3" fill="#52b788"/>` : ""}
+          ${ro ? `<ellipse cx="88" cy="78" rx="8" ry="4" fill="#40916c" transform="rotate(35 88 78)"/>` : ""}
+          ${ja ? `<circle cx="48" cy="64" r="5" fill="#74c69d" stroke="#1b4332" stroke-width="2"/>` : ""}
+          ${to ? `<ellipse cx="70" cy="92" rx="10" ry="5" fill="#a8dadc"/>` : ""}
+          ${an ? `<rect x="64" y="42" width="12" height="12" rx="2" fill="#ffb703"/>` : ""}
+        </svg>`;
+    }
+
+    function yanUrunSvg(tip) {
+      const map = {
+        seker: `<svg class="side-item" viewBox="0 0 80 80"><polygon points="4,28 18,34 18,46 4,52" fill="#ff85b3"/><polygon points="76,28 62,34 62,46 76,52" fill="#ff85b3"/><circle cx="40" cy="40" r="21" fill="#fff" stroke="#ff4d94" stroke-width="4"/></svg>`,
+        cips: `<svg class="side-item" viewBox="0 0 80 80"><rect x="18" y="12" width="44" height="56" rx="6" fill="#ffbe2e" stroke="#c97a00" stroke-width="3"/><circle cx="40" cy="40" r="10" fill="#fff3b0"/></svg>`,
+        kahve: `<svg class="side-item" viewBox="0 0 80 80"><path d="M22 24 H54 L49 64 H27 Z" fill="#f5efe6" stroke="#5c3a21" stroke-width="3"/><ellipse cx="38" cy="24" rx="16" ry="5" fill="#6f4527"/></svg>`,
+        cay: `<svg class="side-item" viewBox="0 0 80 80"><path d="M24 28 H54 L49 62 H29 Z" fill="#ffe8cc" stroke="#b5651d" stroke-width="3"/><ellipse cx="39" cy="28" rx="15" ry="4" fill="#d97706"/></svg>`,
+        kola: `<svg class="side-item" viewBox="0 0 80 80"><rect x="24" y="16" width="32" height="48" rx="7" fill="#3a1612" stroke="#1c0907" stroke-width="3"/><rect x="24" y="29" width="32" height="18" fill="#e63946"/></svg>`,
+        limonata: `<svg class="side-item" viewBox="0 0 80 80"><rect x="22" y="18" width="36" height="46" rx="8" fill="#fff3a1" stroke="#d4b106" stroke-width="3"/><circle cx="52" cy="24" r="8" fill="#ffd43b"/></svg>`,
+        dondurma: `<svg class="side-item" viewBox="0 0 80 80"><polygon points="24,42 56,42 40,74" fill="#d99b52"/><circle cx="40" cy="34" r="16" fill="#ffb3c6"/></svg>`,
+        milkshake: `<svg class="side-item" viewBox="0 0 80 80"><rect x="24" y="26" width="32" height="38" rx="7" fill="#ffc2d1" stroke="#fb6f92" stroke-width="3"/><line x1="44" y1="26" x2="52" y2="8" stroke="#ff4d6d" stroke-width="4"/></svg>`,
+        matcha: `<svg class="side-item" viewBox="0 0 80 80"><path d="M20 34 H60 L54 64 H26 Z" fill="#95d5b2" stroke="#2d6a4f" stroke-width="3"/></svg>`,
+        bubbletea: `<svg class="side-item" viewBox="0 0 80 80"><rect x="24" y="24" width="32" height="42" rx="8" fill="#f4d58d" stroke="#7f4f24" stroke-width="3"/><circle cx="34" cy="56" r="3" fill="#222"/><circle cx="46" cy="58" r="3" fill="#222"/></svg>`,
+        kurabiye: `<svg class="side-item" viewBox="0 0 80 80"><circle cx="40" cy="40" r="22" fill="#d4a373" stroke="#8c5a2b" stroke-width="3"/><circle cx="33" cy="35" r="3" fill="#4a2c11"/><circle cx="47" cy="46" r="3" fill="#4a2c11"/></svg>`,
+        waffle: `<svg class="side-item" viewBox="0 0 80 80"><rect x="16" y="18" width="48" height="44" rx="8" fill="#e9c46a" stroke="#b5832c" stroke-width="3"/><line x1="16" y1="34" x2="64" y2="34" stroke="#b5832c" stroke-width="2"/><line x1="16" y1="48" x2="64" y2="48" stroke="#b5832c" stroke-width="2"/></svg>`
+      };
+      return map[tip] || "";
+    }
+
+    function ozetMetni(arr) {
+      const sayac = {};
+      arr.forEach((k) => { sayac[k] = (sayac[k] || 0) + 1; });
+      return Object.entries(sayac).map(([k, n]) => (n > 1 ? `${n} ${k}` : k)).join(" + ");
+    }
+
+    function sananeIleGonder() {
+      if (oyunBitti) return;
+      const m = aktifMusteri();
+      const key = `${bolumIdx}-${musteriIdx}`;
+      if (!sohbetGecmisi[key]) sohbetGecmisi[key] = [{ rol: "ai", metin: `selam ben ${m.isim}. ${m.replik}` }];
+      sohbetGecmisi[key].push({ rol: "user", metin: "sanane" });
+      sohbetGecmisi[key].push({ rol: "ai", metin: "oha saygisiza bak gidiyom ben!" });
+      seri = 0; tezgah = []; pisirildi = false; neSayaci = 0; sure = 0;
+      bip(190, 0.2, "sawtooth");
+      gecmis.unshift(`${m.isim}: sanane yedi gitti`);
+
+      if (musteriIdx < BOLUMLER[bolumIdx].musteriler.length - 1) {
+        musteriIdx++;
+        el("log").textContent = `${m.isim} sanane lafina kizip gitti siradaki musteri geldi`;
+      } else if (bolumIdx < BOLUMLER.length - 1) {
+        el("nextBtn").dataset.ready = "1";
+        el("log").textContent = `${m.isim} gitti ${BOLUMLER[bolumIdx].ad} bitti siradaki bolume gec`;
+        el("replik").textContent = `${BOLUMLER[bolumIdx].ad} bitti siradaki bolume gec`;
+      } else {
+        oyunBitti = true;
+        el("log").textContent = `son musteri de gitti final bitti toplam kasa: ${para} tl`;
+      }
+      kaydet();
+      render();
+    }
+
+    function aiCevapUret(m, soru) {
+      const t = soru.toLowerCase();
+      const istenen = ozetMetni(m.istek);
+      if (t.includes("sifre")) return "telefon sifresini sorma kankaa gizli.";
+      if (t.includes("tema") || t.includes("mod")) return "ustte siyah mor pembe mod var bas gec.";
+      if (t.includes("ne") || t.includes("siparis") || t.includes("iste")) return `bana ${istenen} lazim.`;
+      if (t.includes("bahsis") || t.includes("para")) return `${m.bahsis}. seri ${seri} su an.`;
+      return `${m.tarz} modundayim, ${istenen} cikarsa tamdir.`;
+    }
+
+    function renderRozetler() {
+      const list = [
+        { ad: "ilk seri", ok: seri >= 2 },
+        { ad: "vip avcisi", ok: yildiz >= 5 },
+        { ad: "telefon ustasi", ok: galeri.length >= 2 },
+        { ad: "zengin kasa", ok: para >= 500 }
+      ];
+      el("rozetler").innerHTML = list.map((r) => `<span class="badge ${r.ok ? "on" : ""}">${r.ad}</span>`).join("");
+    }
+
+    function renderLock() {
+      el("lockScreen").style.display = telefonAcik ? "none" : "flex";
+      el("unlockedWrap").style.display = telefonAcik ? "flex" : "none";
+      el("pinDots").textContent = (girilenPin + "------").slice(0, 6);
+    }
+
+    function renderChat() {
+      const m = aktifMusteri();
+      const key = `${bolumIdx}-${musteriIdx}`;
+      if (!sohbetGecmisi[key]) sohbetGecmisi[key] = [{ rol: "ai", metin: `selam ben ${m.isim}. ${m.replik}` }];
+      el("chatBox").style.display = sohbetAcik ? "flex" : "none";
+      el("chatLog").innerHTML = sohbetGecmisi[key].map((x) => `<div class="${x.rol === "user" ? "msg-user" : "msg-ai"}">${x.metin}</div>`).join("");
+      el("chatLog").scrollTop = el("chatLog").scrollHeight;
+    }
+
+    function renderPhone() {
+      if (!telefonAcik) { renderLock(); return; }
+      const m = aktifMusteri();
+      const box = el("phoneScreen");
+      box.style.background = DUVARLAR[aktifDuvar].bg;
+      if (aktifTab === "kamera") {
+        box.innerHTML = `<div class="cam-box"><img src="${m.img}" alt="kamera"><div style="margin-top:8px; font-weight:700;">${m.isim}</div><button id="cekBtn" style="margin-top:8px; width:100%;">foto cek</button></div>`;
+        el("cekBtn").onclick = () => { galeri.unshift({ kisi: m.isim, img: m.img, not: ozetMetni(tezgah) || "musteri pozu" }); bip(880, 0.08, "sine"); kaydet(); renderRozetler(); };
+      } else if (aktifTab === "fotolar") {
+        if (!galeri.length) { box.innerHTML = `<div class="cam-box">henuz foto yok</div>`; return; }
+        box.innerHTML = `<div class="gallery-grid">${galeri.map((g, i) => `<div class="shot"><img src="${g.img}" alt=""><div style="font-weight:700; margin-top:4px;">${g.kisi}</div><button onclick="silFoto(${i})" style="margin-top:4px; width:100%; padding:4px;">sil</button></div>`).join("")}</div>`;
+      } else if (aktifTab === "tarifler") {
+        box.innerHTML = `<div class="cam-box">${BOLUMLER.map((b) => `<div class="recipe-item"><b>${b.ad}</b>${b.musteriler.map((x) => `<div>• ${x.isim}: ${ozetMetni(x.istek)}</div>`).join("")}</div>`).join("")}</div>`;
+      } else if (aktifTab === "sosyal") {
+        box.innerHTML = `<button id="postBtn" style="width:100%;">post at (${para} tl • ${yildiz}★)</button>${postlar.map((p) => `<div class="post"><b>@${p.kisi}</b><div>${p.metin}</div></div>`).join("")}`;
+        el("postBtn").onclick = () => { postlar.unshift({ kisi: "trpop_chef", metin: `${m.isim} • ${para} tl • ${yildiz} yildiz` }); bip(700, 0.09, "triangle"); kaydet(); renderPhone(); };
+      } else {
+        box.innerHTML = `<div class="cam-box"><b>duvar kagidi</b>${DUVARLAR.map((d, i) => `<button onclick="secDuvar(${i})" style="width:100%; margin-top:6px;">${d.ad}</button>`).join("")}</div>`;
+      }
+    }
+
+    window.silFoto = (i) => { galeri.splice(i, 1); kaydet(); renderPhone(); };
+    window.secDuvar = (i) => { aktifDuvar = i; kaydet(); renderPhone(); };
+
+    function render() {
+      const bolum = BOLUMLER[bolumIdx];
+      const m = aktifMusteri();
+      el("baslik").textContent = `trpop pizza — ${bolum.ad}`;
+      el("para").textContent = `para: ${para} tl`;
+      el("combo").textContent = `seri: ${seri}`;
+      el("yildiz").textContent = `yildiz: ${yildiz}`;
+      el("sure").textContent = `sure: ${sure}s`;
+      el("kalan").textContent = `kalan: ${bolum.musteriler.length - musteriIdx}`;
+      el("gorevDurum").textContent = `${Math.min(tamamlanan, 3)}/3`;
+      el("sesBtn").textContent = `ses: ${sesAcik ? "acik" : "kapali"}`;
+      el("img").src = m.img;
+      el("isim").innerHTML = `${m.isim}${m.vip ? `<span class="vip">VIP</span>` : ""}`;
+      el("replik").textContent = oyunBitti ? `final bitti toplam kasa: ${para} tl` : m.replik;
+      el("geriBtn").disabled = tezgah.length === 0 || oyunBitti;
+      el("teslimBtn").disabled = oyunBitti;
+      el("btnSanane").disabled = oyunBitti;
+      el("tezgah").classList.toggle("baked", pisirildi);
+
+      document.querySelectorAll(".themeBtn").forEach((b) => {
+        b.classList.toggle("active-theme", b.dataset.theme === document.body.dataset.theme);
+      });
+
+      if (!tezgah.length) {
+        el("tezgah").innerHTML = `<div class="tray-label">bos</div>`;
+      } else {
+        const set = new Set(tezgah);
+        const yanlar = tezgah.filter((k) => !["hamur","soslu_kenar","sos","acisos","kasar","ekstra_peynir","sucuk","mantar","sosis","biber","zeytin","misir","sarimsak","feslegen","kekik","zeytinyagi","roka","jalapeno","tonbaligi","ananas"].includes(k)).map(yanUrunSvg).join("");
+        el("tezgah").innerHTML = `<div class="visual-row">${pizzaSvg(set)}${yanlar}</div><div class="tray-label">${ozetMetni(tezgah)}${pisirildi ? " • pisirildi" : ""}</div>`;
+      }
+
+      if (m.masa) {
+        el("masaBox").style.display = "flex";
+        el("masaBox").innerHTML = `<img src="${m.masa.img1}" alt=""><img src="${m.masa.img2}" alt=""><div><b>masa</b><br>${m.masa.yazi}</div>`;
+      } else {
+        el("masaBox").style.display = "none";
+      }
+
+      const sonBolum = bolumIdx >= BOLUMLER.length - 1;
+      const bolumBitti = musteriIdx >= bolum.musteriler.length - 1 && el("nextBtn").dataset.ready === "1";
+      el("nextBtn").disabled = sonBolum || !bolumBitti;
+      el("nextBtn").textContent = sonBolum ? "final bolum" : `${bolumIdx + 2}. bolume gec`;
+
+      document.querySelectorAll(".buyBtn").forEach((btn) => {
+        const cost = Number(btn.dataset.cost), key = btn.dataset.name;
+        if (alinan.has(key)) { btn.disabled = true; btn.textContent = "alindi"; }
+        else { btn.disabled = para < cost; }
+      });
+
+      el("gecmis").innerHTML = gecmis.length ? gecmis.map((g) => `<div>• ${g}</div>`).join("") : "henuz teslim yok";
+      renderRozetler();
+      renderChat();
+      renderPhone();
+    }
+
+    setInterval(() => { if (!oyunBitti) { sure++; el("sure").textContent = `sure: ${sure}s`; } }, 1000);
+
+    document.querySelectorAll(".themeBtn").forEach((btn) => {
+      btn.onclick = () => { document.body.dataset.theme = btn.dataset.theme; kaydet(); render(); };
+    });
+
+    const tuslar = ["1","2","3","4","5","6","7","8","9","C","0","OK"];
+    tuslar.forEach((t) => {
+      const b = document.createElement("button");
+      b.textContent = t;
+      b.onclick = () => {
+        if (t === "C") { girilenPin = ""; el("pinMsg").textContent = ""; renderLock(); return; }
+        if (t === "OK") {
+          if (girilenPin === TELEFON_SIFRE) { telefonAcik = true; girilenPin = ""; el("pinMsg").textContent = ""; bip(840, 0.12, "triangle"); renderPhone(); }
+          else { girilenPin = ""; el("pinMsg").textContent = "yanlis sifre"; bip(220, 0.15, "sawtooth"); renderLock(); }
+          return;
+        }
+        if (girilenPin.length < 6) { girilenPin += t; bip(560, 0.05, "sine"); renderLock(); }
+      };
+      el("keypad").appendChild(b);
+    });
+
+    el("kilitleBtn").onclick = () => { telefonAcik = false; girilenPin = ""; renderLock(); };
+
+    MALZEMELER.forEach((item) => {
+      const b = document.createElement("button");
+      b.textContent = item;
+      b.onclick = () => { if (oyunBitti) return; tezgah.push(item); bip(520, 0.06, "triangle"); render(); };
+      el("malzemeler").appendChild(b);
+    });
+
+    document.querySelectorAll(".tabBtn").forEach((btn) => {
+      btn.onclick = () => { aktifTab = btn.dataset.tab; document.querySelectorAll(".tabBtn").forEach((x) => x.classList.toggle("active", x === btn)); renderPhone(); };
+    });
+
+    el("btnSohbet").onclick = () => { sohbetAcik = !sohbetAcik; renderChat(); };
+    el("btnSanane").onclick = () => { sohbetAcik = true; sananeIleGonder(); };
+    el("chatForm").onsubmit = (e) => {
+      e.preventDefault();
+      const val = el("chatInput").value.trim();
+      if (!val) return;
+      el("chatInput").value = "";
+      if (val.toLowerCase().includes("sanane")) { sananeIleGonder(); return; }
+      const m = aktifMusteri();
+      const key = `${bolumIdx}-${musteriIdx}`;
+      sohbetGecmisi[key].push({ rol: "user", metin: val });
+      sohbetGecmisi[key].push({ rol: "ai", metin: aiCevapUret(m, val) });
+      bip(600, 0.05, "sine"); renderChat();
+    };
+
+    el("sesBtn").onclick = () => { sesAcik = !sesAcik; render(); };
+    el("geriBtn").onclick = () => { tezgah.pop(); bip(380, 0.06); render(); };
+    el("temizleBtn").onclick = () => { tezgah = []; pisirildi = false; bip(300, 0.07); render(); };
+    el("firinBtn").onclick = () => { pisirildi = true; bip(680, 0.1, "triangle"); el("log").textContent = "pizza firinda pisirildi"; render(); };
+    el("otoBtn").onclick = () => { tezgah = [...aktifMusteri().istek]; pisirildi = true; bip(720, 0.08, "sine"); render(); };
+    el("btnNe").onclick = () => { const m = aktifMusteri(); el("replik").textContent = m.ne[neSayaci++ % m.ne.length]; };
+    el("btnAcikla").onclick = () => { el("replik").textContent = aktifMusteri().acikla; };
+    el("btnBahsis").onclick = () => { el("replik").textContent = aktifMusteri().bahsis; };
+
+    el("teslimBtn").onclick = () => {
+      const m = aktifMusteri();
+      const a = [...tezgah].sort().join(","), b = [...m.istek].sort().join(",");
+      const seriBonus = seri >= 2 ? seri * 5 : 0;
+      if (a === b) {
+        seri++; tamamlanan++; yildiz++;
+        let kazanc = m.odul + bonus + seriBonus + (pisirildi ? 10 : 0);
+        if (tamamlanan >= 3 && !gorevOdulAlindi) { kazanc += 75; gorevOdulAlindi = true; }
+        para += kazanc; bip(760, 0.14, "triangle");
+        gecmis.unshift(`${m.isim}: +${kazanc} tl (${sure}s)`);
+        el("log").textContent = `${m.isim} siparisini aldi +${kazanc} tl`;
+        tezgah = []; pisirildi = false; neSayaci = 0; sure = 0;
+        if (musteriIdx < BOLUMLER[bolumIdx].musteriler.length - 1) musteriIdx++;
+        else if (bolumIdx < BOLUMLER.length - 1) { el("nextBtn").dataset.ready = "1"; el("replik").textContent = `${BOLUMLER[bolumIdx].ad} bitti siradaki bolume gec`; }
+        else { oyunBitti = true; el("log").textContent = `tebrikler final bitti toplam kasa: ${para} tl`; }
+        kaydet();
+      } else {
+        seri = 0; bip(200, 0.18, "sawtooth");
+        el("log").textContent = `yanlis malzeme (istenen: ${ozetMetni(m.istek)})`;
+      }
+      render();
+    };
+
+    el("nextBtn").onclick = () => {
+      if (bolumIdx < BOLUMLER.length - 1) {
+        bolumIdx++; musteriIdx = 0; tezgah = []; pisirildi = false; neSayaci = 0;
+        el("nextBtn").dataset.ready = "0"; el("log").textContent = ""; render();
+      }
+    };
+
+    document.querySelectorAll(".buyBtn").forEach((btn) => {
+      btn.onclick = () => {
+        const cost = Number(btn.dataset.cost), key = btn.dataset.name;
+        if (para >= cost && !alinan.has(key)) {
+          para -= cost; bonus += Number(btn.dataset.bonus); alinan.add(key);
+          bip(640, 0.12, "triangle"); el("log").textContent = `${key} alindi`; kaydet(); render();
+        }
+      };
+    });
+
+    yukle();
+    render();
+  </script>
+</body>
+</html>
